@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sage: #A7B39A;
+  --color-sage-deep: #6E7C5F;
+  --color-linen: #F2EEE6;
+  --color-paper: #FAF8F3;
+  --color-floor: #E9E1D3;
+  --color-ink: #26301F;
+  --color-ink-soft: #56604E;
+  --color-walnut: #7A4E2D;
+  --color-rust: #B4532A;
+  --color-oat: #D9CBB4;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+}
+
+/* short aliases used inside the SVG illustrations */
+:root {
+  --rust: var(--color-rust); --walnut: var(--color-walnut); --floor: var(--color-floor);
+  --sage: var(--color-sage); --sage-deep: var(--color-sage-deep);
+  --gutter: clamp(16px, 4vw, 56px);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased overflow-x-hidden; }
+  body.locked { overflow: hidden; }
+  /* room for the phone/tablet tab bar at the bottom */
+  @media (width < 64rem) { body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
+  @media (width < 48rem) { body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
+  :focus-visible { outline: 2px solid var(--color-rust); outline-offset: 3px; border-radius: 4px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .gutter { padding-inline: var(--gutter); }
+  .display { font: 300 clamp(40px, 6.4vw, 92px)/1 var(--font-serif); letter-spacing: -0.02em; font-variation-settings: "opsz" 144; }
+  .display em { font-style: italic; color: var(--color-rust); }
+
+  /* ---- hero ---- */
+  /* on tall screens (phones, upright tablets) the whole room photo (wordmark included) sits in the middle; wall and floor colours carry on around it */
+  @media (orientation: portrait) {
+    .hero-room { --floor-line: calc(20svh + 68.1vw);
+      /* ceiling colour above the photo, floor colour below it */
+      background: linear-gradient(180deg, #c8bcb0 0, #c3b7aa calc(20svh + 6vw), #cfcbc1 var(--floor-line), #d8d3c9 100%); }
+  }
+  .hero-wall { background: radial-gradient(ellipse at 30% 20%, #B9C4AC 0%, transparent 60%), linear-gradient(115deg, transparent 40%, #ffffff1a 50%, transparent 62%), var(--color-sage); }
+  .scroll-cue::after { content: ""; display: block; width: 1px; height: 40px; background: var(--color-ink); margin: 10px 0 0 auto; transform-origin: top; animation: cue 2s ease-in-out infinite; }
+
+  /* ---- anatomy accordion ---- */
+  .layer-detail { max-height: 0; overflow: hidden; transition: max-height .5s ease; }
+  .is-active > .layer-detail { max-height: 220px; }
+
+  /* ---- craft ---- */
+  .chapter { position: absolute; inset: 0 auto auto 0; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; pointer-events: none; }
+  .chapter.is-on { opacity: 1; transform: none; }
+  .craft-stage { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: clamp(1000px, 100%, calc((100svh - 150px) * 2.5)); }
+  .craft-scene { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* ---- stars ---- */
+  .stars { position: relative; display: inline-block; letter-spacing: 2px; color: #26301F26; }
+  .stars i { position: absolute; inset: 0; overflow: hidden; color: #C98A2B; font-style: normal; white-space: nowrap; }
+
+  .chair-label { position: absolute; pointer-events: none; transform: translate(-50%, -130%); transition: opacity .2s; padding: 8px 14px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px -10px #26301F55; font-size: 14px; white-space: nowrap; }
+  .chair-label b { display: block; font: 400 16px/1.2 var(--font-serif); }
+}
+
+/* On laptop/tablet-shaped screens show the whole hero photo (so the wordmark isn't cropped),
+   sitting on the floor line with the wall colour continuing above it.
+   Unlayered on purpose so it wins over Tailwind's object-cover utility. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .hero-photo {
+    top: auto; height: auto; /* full width, natural height, sitting on the bottom edge */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
+  }
+}
+
+@keyframes cue { 0% { transform: scaleY(0) } 50% { transform: scaleY(1) } 100% { transform: scaleY(0); transform-origin: bottom } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* catalogue: the dark strip of text that keeps moving left */
+.ticker { animation: ticker 40s linear infinite; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+
+/* catalogue, featured pieces: a colour sweep that keeps moving across the second line of the heading */
+.sweep-text {
+  background: linear-gradient(100deg, var(--color-ink) 0%, var(--color-ink) 28%, #C8963E 42%, var(--color-rust) 52%, #C8963E 60%, var(--color-ink) 74%, var(--color-ink) 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 6s linear infinite;
+}
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: -160% 0; } }
+
+/* a dark pill with a gold light running round its edge */
+@property --glow-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glow-btn { position: relative; border-radius: 9999px; padding: 2px; isolation: isolate; }
+.glow-btn::before, .glow-btn::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: conic-gradient(from var(--glow-a), transparent 0 55%, #E9A27C 70%, #C8963E 80%, transparent 92%);
+  animation: glow-spin 3.2s linear infinite;
+}
+.glow-btn::after { filter: blur(10px); opacity: 0.7; z-index: -1; }
+@keyframes glow-spin { to { --glow-a: 360deg; } }
+
+/* the row of featured photos glides left forever */
+.marquee { animation: marquee 55s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep-text, .glow-btn::before, .glow-btn::after, .marquee { animation: none; }
+}
+
+/* cards that tilt toward the mouse, lift, and catch a light that follows the pointer (price + showroom cards) */
+.lux-card {
+  --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg;
+  position: relative;
+  isolation: isolate;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.45s cubic-bezier(.2,.7,.2,1), translate 0.45s cubic-bezier(.2,.7,.2,1), box-shadow 0.45s ease, background-color 0.45s ease;
+  will-change: transform;
+}
+.lux-card:hover { translate: 0 -10px; transition-duration: 0.2s, 0.45s, 0.45s, 0.45s; }
+/* the light under the pointer */
+.lux-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx) var(--my), #ffffffd9, #ffffff00 55%);
+  opacity: 0; transition: opacity 0.4s ease;
+}
+/* a gold edge that glows nearest the pointer */
+.lux-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx) var(--my), #C8963E, #E9A27C99 40%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.lux-card:hover::before, .lux-card:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .lux-card { transform: none; } .lux-card:hover { translate: none; } }
+
+@keyframes pin-bounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-4px); } 60% { transform: translateY(0); } 75% { transform: translateY(-1.5px); } }
+@keyframes phone-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
